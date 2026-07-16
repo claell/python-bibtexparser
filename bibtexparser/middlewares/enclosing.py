@@ -51,11 +51,34 @@ class RemoveEnclosingMiddleware(BlockMiddleware):
     @staticmethod
     def _strip_enclosing(value: str) -> tuple[str, str | None]:
         value = value.strip()
+        if RemoveEnclosingMiddleware._has_top_level_concatenation(value):
+            return value, "no-enclosing"
         if value.startswith("{") and value.endswith("}"):
             return value[1:-1], "{"
         if value.startswith('"') and value.endswith('"'):
             return value[1:-1], '"'
         return value, "no-enclosing"
+
+    @staticmethod
+    def _has_top_level_concatenation(value: str) -> bool:
+        """Return whether ``#`` joins tokens outside braces and quoted literals."""
+        depth = 0
+        in_quotes = False
+        escaped = False
+        for character in value:
+            if character == '"' and depth == 0 and not escaped:
+                in_quotes = not in_quotes
+            elif character == "{" and not in_quotes and not escaped:
+                depth += 1
+            elif character == "}" and not in_quotes and not escaped and depth > 0:
+                depth -= 1
+            elif character == "#" and depth == 0 and not in_quotes and not escaped:
+                return True
+            if character == "\\":
+                escaped = not escaped
+            else:
+                escaped = False
+        return False
 
     # docstr-coverage: inherited
     def transform_entry(self, entry: Entry, library: Library) -> Entry:

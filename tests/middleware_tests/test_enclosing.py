@@ -421,4 +421,27 @@ def test_string_reference_roundtrip():
     assert "year = {2019}" in written
 
 
+@pytest.mark.parametrize(
+    "expression",
+    [
+        '"first" # "second"',
+        "{first} # {second}",
+        '"prefix" # unknown_macro # "suffix"',
+    ],
+)
+def test_remove_enclosing_preserves_multi_token_expressions(expression: str):
+    """Boundary delimiters from different tokens must not be stripped as one pair."""
+    entry = Entry(
+        entry_type="article",
+        key="key",
+        fields=[Field(key="title", value=expression)],
+    )
+
+    transformed = RemoveEnclosingMiddleware().transform(Library([entry]))
+    field = transformed.entries[0].fields[0]
+
+    assert field.value == expression
+    assert field.enclosing == "no-enclosing"
+
+
 # TODO round-trip tests (removal -> addition -> removal)

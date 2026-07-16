@@ -186,9 +186,7 @@ class ResolveStringReferencesMiddleware(LibraryMiddleware):
                 if isinstance(field.value, str):
                     concatenation = _split_concatenation(field.value)
                     if concatenation is not None:
-                        joined = _resolve_concatenation(
-                            concatenation, resolve_reference_content
-                        )
+                        joined = _resolve_concatenation(concatenation, resolve_reference_content)
                         if joined is None:
                             # Preserve the expression exactly through the downstream
                             # enclosing middleware when any reference is unknown.

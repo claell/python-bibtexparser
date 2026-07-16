@@ -62,7 +62,10 @@ class RemoveEnclosingMiddleware(BlockMiddleware):
         field: Field
         metadata = dict()
         for field in entry.fields:
-            stripped, enclosing = self._strip_enclosing(field.value)
+            if field.enclosing == "no-enclosing":
+                stripped, enclosing = field.value, "no-enclosing"
+            else:
+                stripped, enclosing = self._strip_enclosing(field.value)
             field.value = stripped
             if enclosing == "no-enclosing" and not stripped.isdigit():
                 # String references and concatenations must remain unenclosed,
@@ -74,7 +77,10 @@ class RemoveEnclosingMiddleware(BlockMiddleware):
 
     # docstr-coverage: inherited
     def transform_string(self, string: String, library: Library) -> String:
-        stripped, enclosing = self._strip_enclosing(string.value)
+        if string.enclosing == "no-enclosing":
+            stripped, enclosing = string.value, "no-enclosing"
+        else:
+            stripped, enclosing = self._strip_enclosing(string.value)
         string.value = stripped
         if enclosing == "no-enclosing" and not stripped.isdigit():
             # See corresponding comment in `transform_entry`
